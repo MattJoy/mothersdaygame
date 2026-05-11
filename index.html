@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Prince of Persia — A Mother's Day Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Tangerine:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0a0604;
+    font-family: 'Cormorant Garamond', serif;
+    color: #f3d9a4;
+    user-select: none;
+  }
+
+  #game-wrap {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 30%, #2a160a 0%, #100804 70%, #050201 100%);
+  }
+
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow:
+      0 0 0 2px #6b4a1f,
+      0 0 0 6px #2a160a,
+      0 0 60px rgba(255, 170, 60, 0.15),
+      0 20px 80px rgba(0,0,0,0.8);
+    border-radius: 2px;
+    max-width: 96vw;
+    max-height: 92vh;
+  }
+
+  /* ===== TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(60,30,10,0.6) 0%, rgba(10,5,2,0.95) 80%);
+    text-align: center;
+    padding: 40px;
+    transition: opacity 1.2s ease;
+  }
+  #title-screen h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(36px, 6vw, 78px);
+    font-weight: 900;
+    color: #f3d9a4;
+    letter-spacing: 0.04em;
+    text-shadow:
+      0 0 18px rgba(255, 170, 60, 0.5),
+      0 4px 0 #3a1f08,
+      0 6px 24px rgba(0,0,0,0.8);
+    margin-bottom: 6px;
+  }
+  #title-screen .subtitle {
+    font-family: 'Tangerine', cursive;
+    font-size: clamp(32px, 4.5vw, 54px);
+    color: #e8b76a;
+    margin-bottom: 28px;
+    text-shadow: 0 0 12px rgba(255,170,60,0.4);
+  }
+  #title-screen .instructions {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 1.6vw, 19px);
+    font-style: italic;
+    color: #c9a874;
+    line-height: 1.7;
+    max-width: 540px;
+    margin-bottom: 32px;
+  }
+  #title-screen .keys {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .key {
+    padding: 8px 14px;
+    border: 1px solid #6b4a1f;
+    background: rgba(40,20,8,0.6);
+    border-radius: 4px;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #f3d9a4;
+  }
+  #start-btn {
+    background: linear-gradient(180deg, #d4a352 0%, #8a5a1f 100%);
+    color: #1a0e04;
+    border: none;
+    padding: 14px 38px;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    border-radius: 2px;
+    box-shadow:
+      0 0 0 2px #3a1f08,
+      0 6px 0 #5a3a14,
+      0 8px 20px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 2px #3a1f08,
+      0 8px 0 #5a3a14,
+      0 12px 30px rgba(255, 170, 60, 0.3),
+      inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  #start-btn:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 0 0 2px #3a1f08,
+      0 2px 0 #5a3a14,
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .ornament {
+    color: #8a5a1f;
+    font-size: 24px;
+    margin: 12px 0;
+    letter-spacing: 0.5em;
+  }
+
+  /* ===== LOSE SCREEN ===== */
+  #lose-screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    background: radial-gradient(ellipse at center, rgba(80,10,10,0.85) 0%, rgba(5,2,1,0.98) 80%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  #lose-screen.visible { display: flex; opacity: 1; }
+  #lose-screen h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(40px, 7vw, 90px);
+    color: #d4a352;
+    text-shadow: 0 0 24px rgba(220, 60, 30, 0.6), 0 4px 0 #2a0808;
+    margin-bottom: 14px;
+    letter-spacing: 0.06em;
+  }
+  #lose-screen p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(18px, 2vw, 24px);
+    color: #c9a874;
+    margin-bottom: 30px;
+  }
+  #retry-btn {
+    background: linear-gradient(180deg, #d4a352 0%, #8a5a1f 100%);
+    color: #1a0e04;
+    border: none;
+    padding: 12px 32px;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px #3a1f08, 0 6px 0 #5a3a14, 0 8px 20px rgba(0,0,0,0.6);
+  }
+  #retry-btn:active { transform: translateY(4px); box-shadow: 0 0 0 2px #3a1f08, 0 2px 0 #5a3a14; }
+
+  /* ===== WIN / CARD SCREEN ===== */
+  #win-screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    background:
+      radial-gradient(ellipse at 50% 50%, #ffe9d6 0%, #f8d4b8 40%, #e8b896 80%, #c98a6a 100%);
+    opacity: 0;
+    transition: opacity 2.5s ease;
+    overflow: hidden;
+  }
+  #win-screen.visible { display: flex; opacity: 1; }
+
+  /* Floating petals */
+  .petal {
+    position: absolute;
+    width: 14px; height: 14px;
+    background: radial-gradient(circle at 30% 30%, #ffb8c8 0%, #e07a9a 70%, #b04668 100%);
+    border-radius: 80% 20% 80% 20%;
+    opacity: 0.85;
+    animation: fall linear infinite;
+    pointer-events: none;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.85; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* The card */
+  .card-stage {
+    position: relative;
+    width: min(560px, 90vw);
+    height: min(400px, 60vh);
+    perspective: 1500px;
+    transform: scale(0);
+    animation: cardEntrance 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1s forwards;
+  }
+  @keyframes cardEntrance {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: scale(1.05) rotate(-5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1.8s cubic-bezier(0.7, 0.05, 0.3, 1);
+    cursor: pointer;
+  }
+  .card.open { transform: rotateY(-160deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 6px;
+    box-shadow:
+      0 20px 60px rgba(120, 40, 60, 0.4),
+      0 10px 20px rgba(0,0,0,0.2),
+      inset 0 0 0 1px rgba(255,255,255,0.4);
+    overflow: hidden;
+  }
+
+  .card-front {
+    background:
+      radial-gradient(circle at 20% 20%, #ffe0e8 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #ffd4c0 0%, transparent 50%),
+      linear-gradient(135deg, #fff5f0 0%, #ffe4e1 50%, #f8d0d8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 40px;
+    text-align: center;
+    border: 6px solid #d4a352;
+    border-image: linear-gradient(135deg, #f4d77f, #c98a3a, #f4d77f) 1;
+  }
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: 16px;
+    border: 1px solid rgba(180, 100, 80, 0.3);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .card-front h2 {
+    font-family: 'Tangerine', cursive;
+    font-size: clamp(54px, 9vw, 96px);
+    color: #b04668;
+    line-height: 1;
+    text-shadow: 0 2px 4px rgba(180,70,104,0.2);
+    margin-bottom: 10px;
+  }
+  .card-front .small {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(11px, 1.4vw, 14px);
+    letter-spacing: 0.3em;
+    color: #8a4858;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .card-front .heart {
+    font-size: 64px;
+    color: #d4647a;
+    margin: 12px 0;
+    animation: heartbeat 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(180,70,104,0.4));
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.12); }
+    70% { transform: scale(1); }
+  }
+  .card-front .tap-hint {
+    position: absolute;
+    bottom: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #8a4858;
+    opacity: 0.7;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+
+  .card-back {
+    background:
+      linear-gradient(135deg, #fffaf0 0%, #fff0e8 100%);
+    transform: rotateY(180deg);
+    padding: 38px 44px;
+    display: flex;
+    flex-direction: column;
+    border: 6px solid #d4a352;
+  }
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border: 1px dashed rgba(180, 100, 80, 0.25);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .card-back h3 {
+    font-family: 'Tangerine', cursive;
+    font-size: clamp(38px, 5.5vw, 56px);
+    color: #b04668;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .card-back .message {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 1.7vw, 19px);
+    line-height: 1.7;
+    color: #5a3848;
+    text-align: center;
+    font-style: italic;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .card-back .message p { margin-bottom: 12px; }
+  .card-back .signature {
+    font-family: 'Tangerine', cursive;
+    font-size: clamp(28px, 3.5vw, 38px);
+    color: #b04668;
+    text-align: right;
+    margin-top: 12px;
+  }
+  .card-back .corner-flourish {
+    position: absolute;
+    color: #d4a352;
+    font-size: 28px;
+    opacity: 0.7;
+  }
+  .card-back .corner-flourish.tl { top: 20px; left: 24px; }
+  .card-back .corner-flourish.br { bottom: 20px; right: 24px; transform: rotate(180deg); }
+
+  .win-title {
+    position: absolute;
+    top: 6%;
+    width: 100%;
+    text-align: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(20px, 2.6vw, 30px);
+    color: #b04668;
+    letter-spacing: 0.3em;
+    opacity: 0;
+    animation: fadeInTitle 1.5s ease 0.3s forwards;
+    text-shadow: 0 2px 8px rgba(255,255,255,0.6);
+  }
+  @keyframes fadeInTitle {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 0.9; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  /* HUD */
+  #hud {
+    position: absolute;
+    top: 18px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel Decorative', serif;
+    color: #f3d9a4;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-shadow: 0 0 8px rgba(0,0,0,0.9), 0 0 4px rgba(255,170,60,0.4);
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  #hud.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="game-wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <div id="hud">— THE PALACE OF SILVER LIGHT —</div>
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen">
+    <div class="ornament">✦ ❖ ✦</div>
+    <h1>Prince of Persia</h1>
+    <div class="subtitle">A Mother's Day Quest</div>
+    <p class="instructions">
+      The sands of time have brought you to a forgotten palace.<br>
+      Cross the chasms, leap the spikes, and reach the chamber<br>
+      where a gift waits for the one who raised you.
+    </p>
+    <div class="keys">
+      <span class="key">← →  MOVE</span>
+      <span class="key">↑ / SPACE  JUMP</span>
+      <span class="key">↓  CROUCH</span>
+    </div>
+    <button id="start-btn">BEGIN THE QUEST</button>
+    <div class="ornament">✦ ❖ ✦</div>
+  </div>
+
+  <!-- LOSE SCREEN -->
+  <div id="lose-screen">
+    <h2>You Lost</h2>
+    <p>The sands run on. Try once more.</p>
+    <button id="retry-btn">TRY AGAIN</button>
+  </div>
+
+  <!-- WIN SCREEN -->
+  <div id="win-screen">
+    <div class="win-title">— QUEST COMPLETE —</div>
+    <div class="card-stage">
+      <div class="card" id="card">
+        <div class="card-face card-front">
+          <div class="small">For the dearest of all</div>
+          <h2>Happy<br>Mother's Day</h2>
+          <div class="heart">♥</div>
+          <div class="tap-hint">— tap to open —</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="corner-flourish tl">❦</span>
+          <span class="corner-flourish br">❦</span>
+          <h3>To my Mother,</h3>
+          <div class="message">
+            <p>Through every chasm I have crossed and every leap I have dared, your love has been the lantern lighting the dark.</p>
+            <p>You are my home, my courage, and my softest landing.</p>
+            <p>Thank you — for everything, always.</p>
+          </div>
+          <div class="signature">— with all my love</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   PRINCE OF PERSIA — A MOTHER'S DAY QUEST
+   Single-level platformer with one win and one lose state.
+   ========================================================= */
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+const titleScreen = document.getElementById('title-screen');
+const loseScreen  = document.getElementById('lose-screen');
+const winScreen   = document.getElementById('win-screen');
+const hud         = document.getElementById('hud');
+const startBtn    = document.getElementById('start-btn');
+const retryBtn    = document.getElementById('retry-btn');
+const cardEl      = document.getElementById('card');
+
+let gameState = 'title'; // 'title' | 'playing' | 'lost' | 'won'
+let lastTime = 0;
+
+// ---------- INPUT ----------
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+});
+window.addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+// ---------- LEVEL ----------
+// Tile size in world units. The world is wider than the screen and scrolls.
+const TILE = 60;
+
+/*
+   Level legend:
+   #   solid block (stone)
+   ^   spike (lose)
+   _   pit floor (decorative; falling into the gap = lose)
+   .   empty
+   G   goal (mother's day chamber)
+
+   Layout: 30 columns wide × 9 rows tall  ->  world 1800 x 540
+*/
+const levelRows = [
+  "..............................",
+  "..............................",
+  "..............................",
+  "..........###.................",
+  ".................###..........",
+  "............................G.",
+  "###.....###.........####.#####",
+  "###.....###.........####.#####",
+  "###^^###^^^###^^###^####^#####",
+];
+// Note: '^' on top of '#' means spike above ground; we'll detect by row.
+
+const LEVEL_W = levelRows[0].length * TILE;
+const LEVEL_H = levelRows.length * TILE;
+
+// Build tile data
+const tiles = [];
+for (let r = 0; r < levelRows.length; r++) {
+  const row = [];
+  for (let c = 0; c < levelRows[r].length; c++) {
+    row.push(levelRows[r][c]);
+  }
+  tiles.push(row);
+}
+
+function tileAt(col, row) {
+  if (row < 0 || row >= tiles.length || col < 0 || col >= tiles[0].length) return '.';
+  return tiles[row][col];
+}
+
+// ---------- PLAYER ----------
+const player = {
+  x: 80,
+  y: 0,
+  w: 30,
+  h: 56,
+  vx: 0,
+  vy: 0,
+  onGround: false,
+  facing: 1,
+  runFrame: 0,
+  runTimer: 0,
+  alive: true,
+};
+
+function resetPlayer() {
+  player.x = 80;
+  player.y = 6 * TILE - player.h; // place above the first ground block
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  player.facing = 1;
+  player.alive = true;
+}
+
+// ---------- CAMERA ----------
+let cameraX = 0;
+
+// ---------- PHYSICS ----------
+const GRAVITY = 1800;     // px/s^2
+const MOVE_SPEED = 230;
+const JUMP_V = -680;
+
+function rectsCollide(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+// Solid blocks: '#' is solid. '^' is non-solid (spike trigger). 'G' is non-solid (goal trigger).
+function isSolid(ch) { return ch === '#'; }
+function isSpike(ch) { return ch === '^'; }
+function isGoal(ch)  { return ch === 'G'; }
+
+function collideMap(dt) {
+  // Move X then resolve, then Y then resolve.
+  // X
+  player.x += player.vx * dt;
+  {
+    const minCol = Math.floor(player.x / TILE);
+    const maxCol = Math.floor((player.x + player.w - 1) / TILE);
+    const minRow = Math.floor(player.y / TILE);
+    const maxRow = Math.floor((player.y + player.h - 1) / TILE);
+    for (let r = minRow; r <= maxRow; r++) {
+      for (let c = minCol; c <= maxCol; c++) {
+        const ch = tileAt(c, r);
+        if (isSolid(ch)) {
+          const tx = c * TILE, ty = r * TILE;
+          if (player.vx > 0) player.x = tx - player.w;
+          else if (player.vx < 0) player.x = tx + TILE;
+          player.vx = 0;
+        }
+      }
+    }
+  }
+  // Y
+  player.y += player.vy * dt;
+  player.onGround = false;
+  {
+    const minCol = Math.floor(player.x / TILE);
+    const maxCol = Math.floor((player.x + player.w - 1) / TILE);
+    const minRow = Math.floor(player.y / TILE);
+    const maxRow = Math.floor((player.y + player.h - 1) / TILE);
+    for (let r = minRow; r <= maxRow; r++) {
+      for (let c = minCol; c <= maxCol; c++) {
+        const ch = tileAt(c, r);
+        if (isSolid(ch)) {
+          const tx = c * TILE, ty = r * TILE;
+          if (player.vy > 0) {
+            player.y = ty - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          } else if (player.vy < 0) {
+            player.y = ty + TILE;
+            player.vy = 0;
+          }
+        }
+      }
+    }
+  }
+
+  // Spike / goal detection (use centered hitbox)
+  const cx = player.x + player.w / 2;
+  const cy = player.y + player.h - 6;
+  const col = Math.floor(cx / TILE);
+  const row = Math.floor(cy / TILE);
+  const ch = tileAt(col, row);
+  if (isSpike(ch)) lose();
+  if (isGoal(ch))  win();
+
+  // Fall out of world
+  if (player.y > LEVEL_H + 100) lose();
+}
+
+// ---------- GAME FLOW ----------
+function startGame() {
+  titleScreen.style.opacity = '0';
+  setTimeout(() => { titleScreen.classList.add('hidden'); }, 700);
+  hud.classList.add('visible');
+  loseScreen.classList.remove('visible');
+  winScreen.classList.remove('visible');
+  resetPlayer();
+  cameraX = 0;
+  gameState = 'playing';
+  lastTime = performance.now();
+}
+
+function lose() {
+  if (gameState !== 'playing') return;
+  gameState = 'lost';
+  hud.classList.remove('visible');
+  loseScreen.classList.add('visible');
+}
+
+function win() {
+  if (gameState !== 'playing') return;
+  gameState = 'won';
+  hud.classList.remove('visible');
+  winScreen.classList.add('visible');
+  spawnPetals();
+}
+
+function retry() {
+  loseScreen.classList.remove('visible');
+  resetPlayer();
+  cameraX = 0;
+  gameState = 'playing';
+  hud.classList.add('visible');
+  lastTime = performance.now();
+}
+
+startBtn.addEventListener('click', startGame);
+retryBtn.addEventListener('click', retry);
+cardEl.addEventListener('click', () => { cardEl.classList.toggle('open'); });
+
+// ---------- UPDATE ----------
+function update(dt) {
+  if (gameState !== 'playing') return;
+
+  // Input
+  let move = 0;
+  if (keys['arrowleft']  || keys['a']) move -= 1;
+  if (keys['arrowright'] || keys['d']) move += 1;
+  player.vx = move * MOVE_SPEED;
+  if (move !== 0) player.facing = move;
+
+  const jumpHeld = keys[' '] || keys['arrowup'] || keys['w'];
+  if (jumpHeld && player.onGround) {
+    player.vy = JUMP_V;
+    player.onGround = false;
+  }
+
+  // Gravity
+  player.vy += GRAVITY * dt;
+  if (player.vy > 1400) player.vy = 1400;
+
+  collideMap(dt);
+
+  // Animation timing
+  if (Math.abs(player.vx) > 10 && player.onGround) {
+    player.runTimer += dt;
+    if (player.runTimer > 0.1) {
+      player.runTimer = 0;
+      player.runFrame = (player.runFrame + 1) % 4;
+    }
+  } else {
+    player.runFrame = 0;
+  }
+
+  // Camera follows player, clamped to world bounds
+  const targetCam = player.x + player.w/2 - W/2;
+  cameraX += (targetCam - cameraX) * Math.min(1, dt * 6);
+  cameraX = Math.max(0, Math.min(LEVEL_W - W, cameraX));
+}
+
+// ---------- DRAW ----------
+
+// Decorative background — distant palace, arches, stars
+function drawBackground() {
+  // Sky gradient
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1a0e1f');
+  g.addColorStop(0.5, '#3b1f2a');
+  g.addColorStop(1, '#5a2e22');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars (parallax slow)
+  ctx.save();
+  for (let i = 0; i < 60; i++) {
+    const sx = (i * 173 - cameraX * 0.15) % (W + 40);
+    const sy = (i * 89) % (H * 0.6);
+    const a = 0.4 + 0.5 * Math.sin((performance.now()/600) + i);
+    ctx.fillStyle = `rgba(255, 230, 180, ${a * 0.6})`;
+    ctx.fillRect((sx + W) % W, sy, 2, 2);
+  }
+  ctx.restore();
+
+  // Moon
+  const moonX = W * 0.78 - cameraX * 0.05;
+  const moonGrad = ctx.createRadialGradient(moonX, 90, 10, moonX, 90, 70);
+  moonGrad.addColorStop(0, 'rgba(255, 230, 180, 0.95)');
+  moonGrad.addColorStop(0.4, 'rgba(255, 200, 140, 0.5)');
+  moonGrad.addColorStop(1, 'rgba(255, 180, 120, 0)');
+  ctx.fillStyle = moonGrad;
+  ctx.beginPath();
+  ctx.arc(moonX, 90, 70, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f8e0b4';
+  ctx.beginPath();
+  ctx.arc(moonX, 90, 34, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Distant palace silhouette (parallax 0.3)
+  ctx.fillStyle = '#1a0a08';
+  const off = cameraX * 0.3;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.7);
+  for (let x = 0; x < W + 100; x += 80) {
+    const wx = x + off;
+    const h = 80 + Math.sin(wx * 0.013) * 30 + (wx % 240 < 80 ? 60 : 0);
+    ctx.lineTo(x, H * 0.7 - h);
+    ctx.lineTo(x + 80, H * 0.7 - h);
+  }
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // Domes on the silhouette
+  ctx.fillStyle = '#100604';
+  for (let x = -200; x < W + 200; x += 220) {
+    const wx = x + off;
+    const dx = x;
+    const dy = H * 0.7 - 110;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 22, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(dx - 22, dy, 44, 6);
+    // spire
+    ctx.beginPath();
+    ctx.moveTo(dx, dy - 22);
+    ctx.lineTo(dx - 4, dy - 36);
+    ctx.lineTo(dx + 4, dy - 36);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawTile(c, r) {
+  const ch = tiles[r][c];
+  const x = c * TILE - cameraX;
+  const y = r * TILE;
+  if (x < -TILE || x > W) return;
+
+  if (ch === '#') {
+    // Stone block — sandstone with seam lines and chiseled edge highlight
+    const grd = ctx.createLinearGradient(0, y, 0, y + TILE);
+    grd.addColorStop(0, '#9a6a35');
+    grd.addColorStop(0.4, '#7a4a22');
+    grd.addColorStop(1, '#3a2010');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x, y, TILE, TILE);
+
+    // Top highlight
+    ctx.fillStyle = 'rgba(255, 210, 140, 0.35)';
+    ctx.fillRect(x, y, TILE, 3);
+
+    // Bottom shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(x, y + TILE - 4, TILE, 4);
+
+    // Brick seams
+    ctx.strokeStyle = 'rgba(20,8,4,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + TILE/2, y);
+    ctx.lineTo(x + TILE/2, y + TILE/2);
+    ctx.moveTo(x, y + TILE/2);
+    ctx.lineTo(x + TILE, y + TILE/2);
+    ctx.moveTo(x + TILE/4, y + TILE/2);
+    ctx.lineTo(x + TILE/4, y + TILE);
+    ctx.moveTo(x + 3*TILE/4, y + TILE/2);
+    ctx.lineTo(x + 3*TILE/4, y + TILE);
+    ctx.stroke();
+
+    // Speckle
+    for (let i = 0; i < 4; i++) {
+      const px = x + ((c * 53 + i * 19) % TILE);
+      const py = y + ((r * 31 + i * 13) % TILE);
+      ctx.fillStyle = 'rgba(30,15,8,0.5)';
+      ctx.fillRect(px, py, 2, 2);
+    }
+  } else if (ch === '^') {
+    // Spikes — row of metal triangles on top of the tile cell
+    // We assume the spike row sits on the floor row below.
+    const baseY = y + TILE; // bottom of cell
+    ctx.fillStyle = '#3a2010';
+    ctx.fillRect(x, baseY - 6, TILE, 6);
+    const numSpikes = 4;
+    const sw = TILE / numSpikes;
+    for (let i = 0; i < numSpikes; i++) {
+      const sx = x + i * sw;
+      const grd = ctx.createLinearGradient(sx, baseY - 22, sx, baseY);
+      grd.addColorStop(0, '#e8d2a8');
+      grd.addColorStop(0.5, '#a07a48');
+      grd.addColorStop(1, '#3a2010');
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.moveTo(sx, baseY);
+      ctx.lineTo(sx + sw/2, baseY - 22);
+      ctx.lineTo(sx + sw, baseY);
+      ctx.closePath();
+      ctx.fill();
+      // Glint
+      ctx.strokeStyle = 'rgba(255,240,200,0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx + sw/2 - 1, baseY - 18);
+      ctx.lineTo(sx + sw/2 - 1, baseY - 6);
+      ctx.stroke();
+    }
+  } else if (ch === 'G') {
+    // The goal — an archway with golden light
+    const cx = x + TILE/2;
+    const baseY = y + TILE;
+    // Pulsing light
+    const t = performance.now() / 600;
+    const pulse = 0.6 + 0.2 * Math.sin(t);
+
+    // Glow halo
+    const halo = ctx.createRadialGradient(cx, baseY - 30, 8, cx, baseY - 30, 90);
+    halo.addColorStop(0, `rgba(255, 220, 130, ${pulse})`);
+    halo.addColorStop(0.5, 'rgba(255, 180, 80, 0.25)');
+    halo.addColorStop(1, 'rgba(255, 160, 60, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, baseY - 30, 90, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Archway pillars
+    ctx.fillStyle = '#6a4220';
+    ctx.fillRect(cx - 22, baseY - 70, 8, 70);
+    ctx.fillRect(cx + 14, baseY - 70, 8, 70);
+    // Arch top
+    ctx.beginPath();
+    ctx.arc(cx, baseY - 70, 22, Math.PI, 0);
+    ctx.fill();
+    // Inner glow
+    ctx.fillStyle = `rgba(255, 220, 140, ${0.8 + 0.2*Math.sin(t*1.3)})`;
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, baseY);
+    ctx.lineTo(cx - 14, baseY - 64);
+    ctx.arc(cx, baseY - 64, 14, Math.PI, 0);
+    ctx.lineTo(cx + 14, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hovering heart inside the arch
+    const hy = baseY - 40 + Math.sin(t*2) * 4;
+    ctx.fillStyle = '#d4647a';
+    drawHeart(cx, hy, 10);
+  }
+}
+
+function drawHeart(cx, cy, s) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s*0.6);
+  ctx.bezierCurveTo(cx + s, cy + s*0.2, cx + s, cy - s*0.6, cx, cy - s*0.2);
+  ctx.bezierCurveTo(cx - s, cy - s*0.6, cx - s, cy + s*0.2, cx, cy + s*0.6);
+  ctx.fill();
+}
+
+function drawLevel() {
+  for (let r = 0; r < tiles.length; r++) {
+    for (let c = 0; c < tiles[0].length; c++) {
+      drawTile(c, r);
+    }
+  }
+}
+
+function drawPlayer() {
+  const px = Math.floor(player.x - cameraX);
+  const py = Math.floor(player.y);
+  const w = player.w, h = player.h;
+
+  ctx.save();
+  // Flip horizontally if facing left
+  if (player.facing < 0) {
+    ctx.translate(px + w, py);
+    ctx.scale(-1, 1);
+  } else {
+    ctx.translate(px, py);
+  }
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(w/2, h + 2, w*0.5, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Running bob offset
+  const t = performance.now() / 1000;
+  const bob = (Math.abs(player.vx) > 10 && player.onGround) ? Math.sin(t * 14) * 2 : 0;
+  ctx.translate(0, bob);
+
+  // ----- Body (white tunic with red sash, pants) -----
+  // Pants
+  ctx.fillStyle = '#3a2a18';
+  ctx.fillRect(8, 36, 6, 18);
+  ctx.fillRect(16, 36, 6, 18);
+  // Belt sash (red)
+  ctx.fillStyle = '#a83a2a';
+  ctx.fillRect(6, 30, 18, 6);
+  ctx.fillStyle = '#7a2418';
+  ctx.fillRect(6, 34, 18, 2);
+  // Tunic (cream)
+  ctx.fillStyle = '#e8d2a8';
+  ctx.fillRect(6, 14, 18, 18);
+  // Tunic shadow side
+  ctx.fillStyle = '#c9a874';
+  ctx.fillRect(20, 14, 4, 18);
+  // V-neck shadow
+  ctx.fillStyle = '#a07a48';
+  ctx.beginPath();
+  ctx.moveTo(13, 14);
+  ctx.lineTo(17, 14);
+  ctx.lineTo(15, 20);
+  ctx.closePath();
+  ctx.fill();
+
+  // Arms — swinging
+  const armSwing = (Math.abs(player.vx) > 10 && player.onGround) ? Math.sin(t * 14) * 6 : 0;
+  ctx.fillStyle = '#e8d2a8';
+  // Back arm
+  ctx.fillRect(3, 16 - armSwing*0.3, 4, 14);
+  // Front arm
+  ctx.fillStyle = '#d4b88a';
+  ctx.fillRect(22, 16 + armSwing*0.3, 4, 14);
+
+  // ----- Head -----
+  // Hair (dark) behind face
+  ctx.fillStyle = '#1a0e08';
+  ctx.fillRect(8, 0, 16, 8);
+  ctx.fillRect(6, 4, 4, 6);
+  // Face
+  ctx.fillStyle = '#e8c8a0';
+  ctx.fillRect(10, 4, 12, 12);
+  // Face shadow
+  ctx.fillStyle = '#c9a878';
+  ctx.fillRect(20, 4, 2, 12);
+  // Eye
+  ctx.fillStyle = '#1a0e08';
+  ctx.fillRect(17, 8, 2, 2);
+  // Brow
+  ctx.fillRect(16, 6, 4, 1);
+  // Mouth
+  ctx.fillStyle = '#7a2418';
+  ctx.fillRect(16, 13, 3, 1);
+  // Hair lock at front
+  ctx.fillStyle = '#1a0e08';
+  ctx.fillRect(10, 4, 6, 3);
+
+  // Legs — running animation
+  const running = Math.abs(player.vx) > 10 && player.onGround;
+  const jumping = !player.onGround;
+  if (jumping) {
+    // Tuck legs
+    ctx.fillStyle = '#3a2a18';
+    ctx.fillRect(8, 40, 6, 14);
+    ctx.fillRect(16, 38, 6, 14);
+  } else if (running) {
+    const phase = Math.sin(t * 14);
+    ctx.fillStyle = '#3a2a18';
+    ctx.fillRect(8, 36, 6, 14 + phase*4);
+    ctx.fillRect(16, 36, 6, 14 - phase*4);
+    // Shoes
+    ctx.fillStyle = '#1a0a04';
+    ctx.fillRect(7, 49 + phase*4, 8, 4);
+    ctx.fillRect(15, 49 - phase*4, 8, 4);
+  } else {
+    ctx.fillStyle = '#1a0a04';
+    ctx.fillRect(7, 51, 8, 4);
+    ctx.fillRect(15, 51, 8, 4);
+  }
+
+  ctx.restore();
+}
+
+// Drifting dust particles in the foreground
+const dust = [];
+for (let i = 0; i < 30; i++) {
+  dust.push({
+    x: Math.random() * LEVEL_W,
+    y: Math.random() * H * 0.8,
+    s: Math.random() * 1.5 + 0.5,
+    vx: -10 - Math.random() * 20,
+    a: Math.random() * 0.5 + 0.2,
+  });
+}
+function updateAndDrawDust(dt) {
+  ctx.save();
+  for (const d of dust) {
+    d.x += d.vx * dt;
+    if (d.x < cameraX - 50) d.x = cameraX + W + 50;
+    if (d.x > cameraX + W + 50) d.x = cameraX - 50;
+    ctx.fillStyle = `rgba(255, 220, 170, ${d.a * 0.5})`;
+    ctx.fillRect(d.x - cameraX, d.y, d.s, d.s);
+  }
+  ctx.restore();
+}
+
+// Vignette
+function drawVignette() {
+  const grd = ctx.createRadialGradient(W/2, H/2, H*0.4, W/2, H/2, H*0.85);
+  grd.addColorStop(0, 'rgba(0,0,0,0)');
+  grd.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- MAIN LOOP ----------
+function frame(now) {
+  const dt = Math.min(0.033, (now - lastTime) / 1000 || 0);
+  lastTime = now;
+
+  update(dt);
+
+  ctx.clearRect(0, 0, W, H);
+  drawBackground();
+  drawLevel();
+  if (gameState === 'playing' || gameState === 'won' || gameState === 'lost') drawPlayer();
+  updateAndDrawDust(dt);
+  drawVignette();
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- PETALS for win screen ----------
+function spawnPetals() {
+  const screen = winScreen;
+  // remove old petals
+  screen.querySelectorAll('.petal').forEach(p => p.remove());
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = (-Math.random() * 40) + 'px';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 6) + 's';
+    p.style.width = (8 + Math.random() * 14) + 'px';
+    p.style.height = p.style.width;
+    p.style.opacity = (0.5 + Math.random() * 0.5);
+    screen.appendChild(p);
+  }
+}
+
+// Initial placement so the player is positioned correctly before play starts
+resetPlayer();
+
+</script>
+</body>
+</html>
